@@ -621,8 +621,8 @@ app.post('/api/orders/:orderCode/snap', async (c) => {
 });
 
 app.post('/api/webhooks/midtrans', async (c) => {
-  const serverKey = c.env.MIDTRANS_SERVER_KEY;
-  if (!serverKey) return c.json({ error: 'Server key belum dikonfigurasi.' }, 503);
+  const signingKey = (c.env.MIDTRANS_WEBHOOK_KEY || c.env.MIDTRANS_SERVER_KEY || '').trim();
+  if (!signingKey) return c.json({ error: 'Server/webhook key belum dikonfigurasi.' }, 503);
 
   let payload;
   try {
@@ -636,8 +636,9 @@ app.post('/api/webhooks/midtrans', async (c) => {
     return c.json({ error: 'Field webhook tidak lengkap.' }, 400);
   }
 
-  const expectedSig = await sha512Hex(`${order_id}${status_code}${gross_amount}${serverKey}`);
-  if (!timingSafeEqual(expectedSig, String(signature_key))) {
+  const expectedSig = await sha512Hex(`${order_id}${status_code}${gross_amount}${signingKey}`);
+  const receivedSig = String(signature_key).trim().toLowerCase();
+  if (!timingSafeEqual(expectedSig.toLowerCase(), receivedSig)) {
     return c.json({ error: 'Signature tidak valid.' }, 403);
   }
 
