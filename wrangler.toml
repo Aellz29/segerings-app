@@ -1,0 +1,15 @@
+name = "segerings"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+
+[vars]
+ALLOW_DEV_SIMULATION = "false"
+MIDTRANS_IS_PRODUCTION = "false"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "segerings-db"
+database_id = "250428d0-f884-4e4a-b9a7-9aa3274df235"
